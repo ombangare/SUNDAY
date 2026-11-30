@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUNDAY · Owner console</title>
+<style>
+:root{--paper:#fff8ec;--card:#fffdf8;--ink:#3a2a1f;--ink2:#6b5546;--muted:#9a8576;--line:#ead9c3;--leaf:#2e9e4f;--leaf2:#23803f;--sun:#ffc93c;--coral:#ef6b52;--sky:#5aa9e6;--tint:#fff1cf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--leaf);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:3px solid var(--ink)}
+header h1{margin:0;font-size:18px;letter-spacing:.3px}
+header .biz{opacity:.9;font-size:13px}
+.clock{margin-left:auto;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:5px 12px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
+.clock small{font-weight:600;color:var(--muted);margin-left:6px}
+button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+button:active{transform:translate(1px,1px);box-shadow:none}
+button.go{background:var(--leaf);color:#fff}button.no{background:var(--coral);color:#fff}button.sun{background:var(--sun)}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);padding:14px 16px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.needs{border-color:var(--coral);background:#fff3ef}
+.needs h2{color:#b4472f}
+.pill{display:inline-block;padding:1px 9px;border-radius:9px;font-size:11.5px;font-weight:700;border:1.5px solid var(--ink)}
+.p-done{background:#d7f2de}.p-running{background:var(--sun)}.p-blocked{background:var(--coral);color:#fff}.p-pending{background:#eee}.p-waiting{background:#dbeefc}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);align-items:start}
+.steps li:last-child{border:0}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:800}
+.steps .t{font-weight:700}.steps .r{color:var(--ink2);font-size:12.5px;margin-top:2px}
+.ask{display:flex;gap:12px;align-items:flex-start;padding:10px;border:2px solid var(--ink);border-radius:12px;background:#fff;margin-bottom:10px}
+.ask .body{flex:1}.ask .body>b{display:block;margin-bottom:6px}
+.ask img{border:2px solid var(--ink);border-radius:8px;max-width:220px}
+.ask input{font:inherit;padding:7px 10px;border:2px solid var(--ink);border-radius:10px;width:160px;margin-right:6px}
+.call{border-color:var(--sky);background:#f2f8fd}
+.phone{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--sky);color:#fff;font-weight:800;display:grid;place-items:center;border:2px solid var(--ink);font-size:18px}
+.bubbles{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px}
+.b{max-width:85%;padding:7px 11px;border-radius:14px;border:2px solid var(--ink)}
+.b.s{background:var(--leaf);color:#fff;align-self:flex-start;border-bottom-left-radius:4px}
+.b.c{background:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.reply{display:flex;gap:6px;margin-top:8px}.reply input{flex:1;font:inherit;padding:7px 10px;border:2px solid var(--ink);border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{font-weight:600;font-size:12.5px;padding:4px 9px;box-shadow:1px 1px 0 var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.log{max-height:520px;overflow:auto}
+.log td{font-size:12px}.log .act{font-weight:700}
+.shot{display:inline-block;width:56px;height:36px;border:1.5px solid var(--ink);border-radius:5px;background-size:cover;background-position:top left;vertical-align:middle}
+.sms{background:#1f2933;color:#e9f1f7;border-radius:18px;padding:12px;border:3px solid var(--ink);font-size:13px}
+.sms .from{color:#9fb3c8;font-size:11px;margin-bottom:4px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}.kv div:nth-child(odd){color:var(--ink2)}
+.ok{color:var(--leaf2);font-weight:700}.bad{color:#b4472f;font-weight:700}
+.facts{margin:0;padding-left:18px;font-size:12.5px}.facts li{margin:3px 0}
+.empty{color:var(--muted);font-style:italic}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+dialog{border:3px solid var(--ink);border-radius:14px;padding:8px;max-width:92vw}dialog img{max-width:88vw;max-height:80vh;display:block}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>SUNDAY · AI employee</h1><div class="biz" id="biz">…</div></div>
+  <div class="clock" title="Business clock (compressed in practice mode)">🕘 <span id="clock">…</span><small id="scale"></small></div>
+  <div class="toolbar">
+    <button class="sun" onclick="post('/api/start')">▶ Start month-end close</button>
+    <button onclick="post('/api/next')" title="Jump to the next scheduled step">⏩ Next day</button>
+    <button onclick="post('/api/stop')">Stop</button>
+    <button onclick="if(confirm('Reset the practice business and memory?'))post('/api/reset')">↺ Reset workspace</button>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="card needs" id="needsCard" style="display:none"><h2>🔔 Needs you</h2><div id="needs"></div></div>
+    <div class="card call" id="callCard" style="display:none"><h2>📞 Live call</h2><div id="call"></div></div>
+    <div class="card"><h2>🗂 Month-end close <span id="wfPill"></span></h2><ul class="steps" id="steps"><li class="empty">Say “Sunday, start month-end close” — or press ▶ above.</li></ul></div>
+    <div class="card"><h2>🧾 Action log <span id="auditOk"></span></h2><div class="log"><table><thead><tr><th>#</th><th>Business time</th><th>Who</th><th>Action</th><th>Details</th><th></th></tr></thead><tbody id="audit"></tbody></table></div></div>
+  </section>
+  <aside>
+    <div class="card"><h2>📱 Owner's phone (local SMS)</h2><div id="sms" class="empty">No messages</div></div>
+    <div class="card"><h2>🏛 GSTR-3B</h2><div id="gst" class="empty">Not prepared yet</div></div>
+    <div class="card"><h2>💰 Collections</h2><div id="coll" class="empty">—</div></div>
+    <div class="card"><h2>🧠 Business memory</h2><ul class="facts" id="facts"><li class="empty">Nothing learned yet</li></ul></div>
+    <div class="card"><h2>📞 Calls</h2><div id="calls" class="empty">No calls yet</div></div>
+    <div class="card"><h2>📄 Documents</h2><div id="docs" class="empty">—</div></div>
+    <div class="card"><h2>⚙ Setup</h2><div class="kv" id="setup"></div></div>
+  </aside>
+</main>
+<dialog id="dlg" onclick="this.close()"><img id="dlgImg" alt="screenshot"></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=x=>"₹"+Math.round(+x||0).toLocaleString("en-IN");
+async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});tick();return r.json().catch(()=>({}))}
+function show(src){$("#dlgImg").src=src;$("#dlg").showModal()}
+const ICON={done:"✓",running:"…",blocked:"!",pending:"",skipped:"–"};
+let typing=false;document.addEventListener("focusin",e=>{typing=e.target.tagName=="INPUT"});document.addEventListener("focusout",()=>typing=false);
+function when(iso){if(!iso)return"";const d=new Date(iso);return d.toLocaleString("en-IN",{weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
+function detail(d){if(!d)return"";const keys=Object.keys(d);if(!keys.length)return"";return keys.slice(0,6).map(k=>{let v=d[k];if(typeof v=="object")v=JSON.stringify(v);v=String(v);if(v.length>90)v=v.slice(0,90)+"…";return `<strong>${esc(k.replace(/_/g," "))}</strong>: ${esc(v)}`}).join(" · ")}
+function render(s){
+  $("#biz").textContent=`${s.business} · GSTIN ${s.gstin} · owner ${s.owner}`;
+  $("#clock").textContent=s.clock.label;$("#scale").textContent=s.clock.scale>1?`×${Math.round(s.clock.scale)} practice speed`:"real time";
+  // needs you
+  let h="";
+  for(const a of s.approvals){h+=`<div class="ask"><div class="body"><b>Approval needed — ${esc(a.kind.replace("_"," "))}</b>${esc(a.title)}<div style="margin:8px 0">${detail(a.detail)}</div>
+    <button class="go" onclick="post('/api/approve',{id:'${a.id}',decision:'approve'})">✓ Approve</button> <button class="no" onclick="post('/api/approve',{id:'${a.id}',decision:'reject'})">✕ Reject</button></div>
+    ${a.screenshot?`<img src="${a.screenshot}" onclick="show(this.src)" style="cursor:zoom-in;width:200px">`:""}</div>`}
+  for(const q of s.questions){h+=`<div class="ask"><div class="body"><b>${q.kind=="captcha"?"Portal captcha":q.kind=="otp"?"OTP from your phone":"Question"}</b>${esc(q.prompt)}<div style="margin-top:8px">
+    ${q.image?`<img src="${q.image}" style="display:block;margin-bottom:8px">`:""}<input id="ans_${q.id}" placeholder="${q.kind=="captcha"?"5 digits":q.kind=="otp"?"6 digits":"answer"}" onkeydown="if(event.key=='Enter')ans('${q.id}')"><button class="go" onclick="ans('${q.id}')">Send</button></div></div></div>`}
+  if(!typing){$("#needs").innerHTML=h}$("#needsCard").style.display=h?"":"none";
+  // live call
+  const c=s.live_call;
+  if(c){const tr=c.transcript.map(t=>`<div class="b ${t.who=="sunday"?"s":"c"}">${esc(t.text)}</div>`).join("");
+    const st={ringing:"📳 ringing…",talking:"🗣 Sunday speaking",listening:"👂 listening to customer",thinking:"🤔 understanding",dialling:"☎ dialling",ended:"call ended"}[c.status]||c.status;
+    const html=`<div class="phone"><div class="avatar">${esc((c.contact||c.party)[0])}</div><div><b>${esc(c.contact)} · ${esc(c.party)}</b><br><span style="color:var(--ink2)">${esc(c.phone)} · ${c.language=="hi"?"Hindi":"English"} · ${esc(c.invoice)} ${inr(c.amount)}</span></div><span class="pill p-running" style="margin-left:auto">${st}</span></div>
+      <div class="bubbles" id="bub">${tr}</div>
+      <div class="reply"><input id="reply" placeholder="Customer's reply (or speak into the laptop mic)" onkeydown="if(event.key=='Enter')reply()"><button class="go" onclick="reply()">Send</button></div>
+      ${c.script&&c.script.length?`<div class="chips"><span style="color:var(--ink2);font-size:12px">Suggested replies:</span>${c.script.map(x=>`<button onclick="post('/api/call_reply',{text:${esc(JSON.stringify(x))}})">${esc(x)}</button>`).join("")}</div>`:""}
+      <div style="color:var(--muted);font-size:11.5px;margin-top:6px">Speech recognition: ${esc(c.engine)}</div>`;
+    if(!typing){$("#call").innerHTML=html;const b=$("#bub");if(b)b.scrollTop=b.scrollHeight}
+    $("#callCard").style.display="";}else{$("#callCard").style.display="none"}
+  // steps
+  if(s.steps.length){$("#wfPill").innerHTML=`<span class="pill p-${s.workflow.status=="done"?"done":s.workflow.status=="blocked"?"blocked":"running"}">${esc(s.workflow.label)} · ${esc(s.workflow.status)}</span>`;
+    $("#steps").innerHTML=s.steps.map(x=>{const stt=x.status=="pending"&&x.waiting?"waiting":x.status;const r=x.result||{};let rs="";
+      if(x.status=="blocked")rs=`<span class="bad">Stopped: ${esc(r.reason)}</span> <button onclick="post('/api/retry')">Retry</button>`;
+      else if(x.step=="collect"&&r.new)rs=`${r.new.length} new invoices from ${r.files_checked} attachments`;
+      else if(x.step=="bank"&&r.total!=null)rs=`${r.total} transactions up to ${esc(r.up_to)}`;
+      else if(x.step=="reconcile"&&r.matched)rs=`${r.matched.length} matched · overdue: ${esc((r.overdue||[]).join(", "))} · ${r.unmatched_credits.length} unidentified credit(s)`;
+      else if(x.step=="calls"&&r.calls)rs=r.calls.map(k=>`${esc(k.party)}: ${esc(k.effect)}`).join("<br>");
+      else if(x.step=="gst_prepare"&&r.cash_payable!=null)rs=`Cash payable ${inr(r.cash_payable)}${r.credit_notes&&r.credit_notes.length?" (after credit note)":""}`;
+      else if(x.step=="gst_file"&&r.arn)rs=`<span class="ok">Filed · ARN ${esc(r.arn)} · paid ${inr(r.cash_paid)}</span>`;
+      else if(x.step=="followup"&&r.settled)rs=esc((r.settled||[]).join("; ")||"no new payments");
+      else if(x.step=="report"&&r.report)rs=`Close pack saved`;
+      else if(stt=="waiting")rs=`Scheduled for ${when(x.run_after)}`;
+      return `<li><div class="dot p-${stt}">${ICON[x.status]||""}</div><div><div class="t">${esc(x.title)}</div><div class="r">${rs}</div></div><span class="pill p-${stt}">${stt}</span></li>`}).join("")}
+  // audit
+  $("#auditOk").innerHTML=s.audit_ok?`<span class="ok" title="Each entry includes the hash of the previous one">✓ ${s.audit_count} entries · hash chain intact</span>`:`<span class="bad">⚠ log was modified</span>`;
+  $("#audit").innerHTML=s.audit.map(a=>`<tr><td>${a.id}</td><td>${esc(when(a.business_ts))}</td><td>${esc(a.actor)}</td><td class="act">${esc(a.action.replace(/_/g," "))}</td><td>${detail(a.detail)}</td><td>${a.screenshot_url?`<span class="shot" style="background-image:url('${a.screenshot_url}')" onclick="show('${a.screenshot_url}')" title="screenshot"></span>`:""}</td></tr>`).join("");
+  // sms
+  $("#sms").innerHTML=s.sms?`<div class="sms"><div class="from">To ${esc(s.sms.to)} · ${esc(s.sms.at.slice(11,16))}</div>${esc(s.sms.text)}</div>`:`<span class="empty">No messages</span>`;
+  // gst
+  if(s.gst){const g=s.gst,o=g.outward,i=g.itc,p=g.payable;$("#gst").className="";$("#gst").innerHTML=`<table><tr><th></th><th>Taxable</th><th>IGST</th><th>CGST</th><th>SGST</th></tr>
+    <tr><td>3.1(a) Outward</td><td class="n">${inr(o.taxable)}</td><td class="n">${inr(o.igst)}</td><td class="n">${inr(o.cgst)}</td><td class="n">${inr(o.sgst)}</td></tr>
+    <tr><td>4(A)(5) ITC</td><td></td><td class="n">${inr(i.igst)}</td><td class="n">${inr(i.cgst)}</td><td class="n">${inr(i.sgst)}</td></tr>
+    <tr><td><b>Cash payable</b></td><td class="n" colspan="4"><b>${inr(g.cash_payable)}</b></td></tr></table>
+    ${g.credit_notes.length?`<div style="font-size:12px">Includes credit note ${esc(g.credit_notes.join(", "))}</div>`:""}
+    ${s.state.arn?`<div class="ok">Filed · ARN ${esc(s.state.arn)}</div>`:""}`}
+  // collections
+  const open=s.documents.filter(d=>d.kind=="sales"&&d.outstanding>1);
+  $("#coll").className="";$("#coll").innerHTML=open.length?`<table><tr><th>Invoice</th><th>Customer</th><th>Due</th><th>Outstanding</th></tr>${open.map(d=>`<tr><td>${esc(d.number)}</td><td>${esc(d.party)}</td><td>${esc(d.due_date)}</td><td class="n">${inr(d.outstanding)}${s.overdue.find(o=>o.number==d.number)?' <span class="pill p-blocked">overdue</span>':""}</td></tr>`).join("")}</table>`:`<span class="empty">${s.documents.length?"Nothing outstanding":"—"}</span>`;
+  // memory
+  $("#facts").innerHTML=s.facts.length?s.facts.map(f=>`<li>${f.party?`<b>${esc(f.party)}</b>: `:""}${esc(f.text)} <span style="color:var(--muted)">(${esc(f.source)})</span></li>`).join(""):`<li class="empty">Nothing learned yet</li>`;
+  // calls
+  $("#calls").className="";$("#calls").innerHTML=s.calls.length?s.calls.map(c=>{const o=c.outcome||{};const out=[o.paid?"paid":"",o.utr?"UTR "+o.utr:"",o.promise_date?"promised "+o.promise_date:"",o.return_qty?o.return_qty+" returned":"",o.callback?"call back":""].filter(Boolean).join(" · ");
+    return `<details style="margin-bottom:6px"><summary><b>${esc(c.party)}</b> · ${esc(c.status)} ${out?"· "+esc(out):""}</summary>${c.transcript.map(t=>`<div style="font-size:12.5px;margin:3px 0"><b>${t.who=="sunday"?"Sunday":"Customer"}:</b> ${esc(t.text)}</div>`).join("")}</details>`}).join(""):`<span class="empty">No calls yet</span>`;
+  // docs
+  $("#docs").className="";$("#docs").innerHTML=(s.reports.length?`<div style="margin-bottom:8px">${s.reports.map(r=>`<a href="${r.url}">⬇ ${esc(r.name)}</a>`).join("<br>")}</div>`:"")+(s.documents.length?`<table><tr><th>Doc</th><th>Party</th><th>Total</th><th>From</th></tr>${s.documents.map(d=>`<tr><td>${esc(d.number)}<br><span style="color:var(--muted)">${esc(d.kind)}</span></td><td>${esc(d.party)}</td><td class="n">${inr(d.total)}</td><td style="font-size:11.5px">${esc(d.source)}</td></tr>`).join("")}</table>`:`<span class="empty">—</span>`);
+  $("#setup").innerHTML=`<div>Speech (calls)</div><div>${esc(s.stt)}</div><div>Portal</div><div><a href="${s.portal_url}" target="_blank">${esc(s.portal_url)}</a></div><div>Approvals</div><div>${s.approvals_history.length} recorded</div>`;
+}
+function ans(id){const v=$("#ans_"+id).value;if(v)post("/api/answer",{id,text:v});typing=false}
+function reply(){const v=$("#reply").value;if(v){post("/api/call_reply",{text:v});$("#reply").value=""}typing=false}
+async function tick(){try{const r=await fetch("/api/state",{cache:"no-store"});if(r.ok)render(await r.json())}catch(e){}}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
