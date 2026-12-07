@@ -34,7 +34,7 @@ def test_no_fake_invoice(rt):
 def test_template_and_word(rt):
     from pptx import Presentation
     from docx import Document
-    assert 'template' in run(rt,'create ppt on AI'); p=run(rt,'minimalist 5 slides').split(': ',1)[1]; assert len(Presentation(p).slides)==5
+    assert 'proceed' in run(rt,'create ppt on AI'); p=run(rt,'minimalist 5 slides').split(': ',1)[1]; assert len(Presentation(p).slides)==5
     p=run(rt,'create word document on AI').split(': ',1)[1]; assert Document(p).paragraphs[0].text=='AI'
 def test_offline_and_browser(rt):
     with pytest.raises(ValueError): run(rt,'open chrome and search for Python')
@@ -178,3 +178,28 @@ def test_kokoro_mouth_events_follow_audio_blocks(monkeypatch):
     Speech().speak("Hello.", Token(), lambda level, play_at: changes.append((level, play_at)))
     assert [level for level, _ in changes] == [pytest.approx(.93, abs=.01), 0, 0]
     assert changes[0][1] >= started + 35
+
+
+@pytest.mark.parametrize('reply',['proceed','go ahead','yes','please proceed','continue'])
+def test_presentation_proceed_writes_file(rt,reply):
+    from pptx import Presentation
+    run(rt,'Please can you create a presentation about solar energy')
+    result=run(rt,reply)
+    deck=Presentation(result.split(': ',1)[1])
+    assert len(deck.slides)==6
+    assert deck.slides[0].shapes[0].text=='solar energy'
+    assert rt.pending is None
+
+def test_presentation_retry_retains_request(rt):
+    run(rt,'make a presentation on solar energy')
+    original=rt.brain.draft
+    def fail(*args): raise ValueError('Invalid generated section.')
+    rt.brain.draft=fail
+    with pytest.raises(ValueError): run(rt,'proceed')
+    assert rt.pending==('ppt','solar energy')
+    rt.brain.draft=original
+    assert 'Presentation saved:' in run(rt,'retry')
+
+def test_proceed_without_request_is_explicit(rt):
+    with pytest.raises(ValueError,match='No presentation is waiting'):
+        run(rt,'proceed')

@@ -101,3 +101,9 @@ The real Realtek microphone acoustic test used locally generated Kokoro speech t
 48 backend tests excluding business/browser tests and 60 frontend tests passed. A new Electron GUI test could not launch; Python business/browser test reruns hung while creating a local socket pair and were terminated. The earlier successful business and real-browser results remain historical evidence, not a fresh Turbo GUI acceptance result. Desktop Commander was offline. No real communications or paid APIs were used.
 
 The source ZIP includes the installer, not the 1.6 GB model or virtual environment. The model and CUDA libraries are already installed in the user's existing project folder. A fresh extraction requires setup/download once; speech then runs offline. Private voice recordings, ledgers, and test outputs are excluded.
+
+## Presentation follow-up fix — 1 December 2026
+
+Fixed presentation routing so proceed, go ahead, yes, continue and retry generate the pending deck with a six-slide professional default. A failed generation keeps the topic available for retry. Proceed without a pending request now returns an explicit instruction rather than falling into general chat. Natural polite presentation requests are accepted. Kokoro now receives its repository name explicitly; third-party PyTorch warnings are unchanged.
+
+Validation: backend/tests/test_backend.py: 26 passed (4.44 seconds), including five proceed variants, retry after failure, no-pending handling, actual PPTX reopening and existing protocol tests. Local Ollama qwen2.5:3b integration: create a presentation about solar energy -> proceed wrote solar energy-b3cd4499.pptx (34,554 bytes), reopened with six slides, 8.86 seconds. This test used direct backend commands, not live owner speech or Electron UI; visual slide layout was not reviewed in this check. Restart the running app to load the updated backend.
