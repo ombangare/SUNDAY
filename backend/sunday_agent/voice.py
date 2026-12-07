@@ -131,7 +131,7 @@ class Speech:
         from kokoro import KPipeline
         # Devanagari uses Hindi G2P; English uses American English G2P.
         lang='h' if re.search('[\u0900-\u097f]',text) else 'a'; voice='hm_psi' if lang=='h' else 'am_michael'
-        if lang not in self.kokoro: self.kokoro[lang]=KPipeline(lang_code=lang,device='cpu')
+        if lang not in self.kokoro: self.kokoro[lang]=KPipeline(lang_code=lang,device='cpu',repo_id='hexgrad/Kokoro-82M')
         token.check()
         self.playing=True
         try:
