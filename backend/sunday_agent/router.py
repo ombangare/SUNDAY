@@ -51,6 +51,7 @@ class Router:
     def require_online(self):
         if not self.online: raise ValueError('Offline mode is active. Say use the internet first.')
     def run(self,text,token):
+        text=re.sub(r'^(?:(?:please|can you|could you|will you)\s+)+','',text.strip(),flags=re.I)
         raw=text.strip().strip(' .!?'); t=raw.lower(); m=lambda p:re.fullmatch(p,raw,re.I)
         if not raw: raise ValueError('Please repeat your command.')
         if t in ('work offline','offline mode','turn internet mode off'):
@@ -64,10 +65,19 @@ class Router:
             kind,data=self.pending
             if kind=='ppt':
                 a=m(r'(minimalist|professional|creative)(?:[,. ]+(?:make it )?(\d+) slides?)?')
-                if a:
-                    count=int(a[2] or 6)
+                proceed=t in ('proceed','go ahead','yes','yes proceed','yes go ahead','do it','continue','retry','haan','haan karo')
+                if a or proceed:
+                    count=int(a[2] or 6) if a else 6
                     if not 3<=count<=12: raise ValueError('Choose 3 to 12 slides.')
-                    self.pending=None; sections=self.brain.draft(data,count-1,'presentation'); token.check(); p=self.docs.ppt(data,sections,a[1].lower()); return f'Presentation saved: {p}'
+                    style=a[1].lower() if a else 'professional'
+                    sections=self.brain.draft(data,count-1,'presentation')
+                    token.check()
+                    p=self.docs.ppt(data,sections,style)
+                    self.pending=None
+                    return f'Presentation saved: {p}'
+                if not re.match(r'(create|make|open|run|start|search|write|read|show)\b',t):
+                    return 'Your presentation topic is '+data+'. Say proceed to create six professional slides, or choose minimalist, professional, or creative.'
+                self.pending=None
             elif kind in ('edit','add','invoice'):
                 if t=='confirm':
                     self.pending=None; token.check()
@@ -75,11 +85,13 @@ class Router:
                     if kind=='add': self.store.add_customer(*data); return 'Customer added.'
                     id=self.store.add_invoice(*data); rows=[r for r in self.store.invoices(name=data[0]) if r['id']==id]; token.check(); p=self.docs.spreadsheet('Invoice '+id,rows); return f'Invoice saved: {p}'
                 self.pending=None
+        if t in ('proceed','go ahead','yes proceed','yes go ahead','do it','continue','retry'):
+            raise ValueError('No presentation is waiting. Say: create a presentation about solar energy. Then say proceed.')
         if t=='confirm': raise ValueError('No active approval. Ask for the action again.')
         if screen_command(t):
             return review_screen(token, diagnose=t in SCREEN_DIAGNOSE)
-        if a:=m(r'(?:create|make)(?: a)? (?:ppt|powerpoint|presentation) (?:on|about) (.+)'):
-            self.ask('ppt',a[1]); return 'Choose a template: minimalist, professional, or creative. You can also specify the slide count.'
+        if a:=m(r'(?:create|make|prepare|build)(?: me)?(?: a)? (?:ppt|power\s?point|presentation)(?: presentation)? (?:on|about|for) (.+)'):
+            self.ask('ppt',a[1]); return 'Say proceed to create six professional slides, or choose minimalist, professional, or creative.'
         if a:=m(r'(?:create|write|make)(?: a)? (?:word document|word report|report|document) (?:on|about) (.+)'):
             sections=self.brain.draft(a[1],4,'report'); token.check(); return f'Word document saved: {self.docs.word(a[1],sections)}'
         if a:=m(r'(?:create|write|make)(?: a)? pdf (?:on|about) (.+)'):
