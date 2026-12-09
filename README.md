@@ -5,6 +5,10 @@ SUNDAY is a small, original voxel character who lives on your Windows desktop. H
 The Electron and React pet connects to a Python backend for local wake recognition, Kokoro voice, screen diagnosis and offline month-end sales reporting. See the [Windows quick start](docs/QUICK_START.md) for setup and voice commands. From the initialized project, launch the hackathon sales demo with `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1 -SalesDemo`.
 
 ---
+## Superlinked Integration
+Read our [Superlinked technical documentation](superlinked.md).
+
+
 
 ## Quick start
 
